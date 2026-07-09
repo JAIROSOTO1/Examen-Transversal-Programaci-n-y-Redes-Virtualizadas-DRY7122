@@ -1,1 +1,72 @@
+import sqlite3
+import bcrypt
+from flask import Flask
 
+app = Flask(__name__)
+
+conexion = sqlite3.connect("usuarios.db")
+
+cursor = conexion.cursor()
+
+
+cursor.execute("""
+
+CREATE TABLE IF NOT EXISTS usuarios(
+
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+nombre TEXT,
+
+password TEXT
+
+)
+
+""")
+
+conexion.commit()
+
+integrantes = [
+
+("Jairo","123456"),
+
+("manuel","abcdef"),
+("benjamin","python")
+
+]
+
+for nombre,password in integrantes:
+
+    password_hash = bcrypt.hashpw(
+
+        password.encode(),
+
+        bcrypt.gensalt()
+
+    )
+
+    cursor.execute(
+
+        "INSERT INTO usuarios(nombre,password) VALUES (?,?)",
+
+        (nombre,password_hash.decode())
+
+    )
+
+conexion.commit()
+
+conexion.close()
+
+@app.route("/")
+def inicio():
+
+    return "<h1>Servidor funcionando correctamente</h1>"
+
+if __name__ == "__main__":
+
+    app.run(
+
+        host="0.0.0.0",
+
+        port=5800
+
+    )
